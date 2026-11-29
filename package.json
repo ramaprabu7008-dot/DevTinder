@@ -1,0 +1,22 @@
+{
+  "name": "devtinder",
+  "version": "1.0.0",
+  "description": "learning how to build my first project",
+  "keywords": [
+    "nodeJS",
+    "javascript",
+    "react",
+    "express"
+  ],
+  "license": "ISC",
+  "author": "Ramaprabu",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "ram":"node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
