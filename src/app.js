@@ -1,19 +1,19 @@
 const express=require("express");
 const app=express();
-app.get("/user",(req,res)=>{
-    res.send({firstname:"John",lastname:"Doe"});
+const {adminAuth,userAuth} =require("./middlewares/auth");
+
+app.get("/admin", adminAuth, (req, res) => {
+    res.send("Admin data sent successfully");
 });
-app.post("/user",(req,res)=>{
-  res.send("post call sucessfull");
+app.use("/user",userAuth,(req,res)=>{
+  res.send("user data sent successfully");
 });
 app.delete("/user",(req,res)=>{
     res.send("delete call sucessfull");
 });
 
 
-app.use("/test",(req,res)=>{
-    res.send("hello from the server")
-});
+
 app.listen(7777,()=>{
     console.log("server is running on port 7777");
 });
