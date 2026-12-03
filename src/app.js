@@ -2,16 +2,11 @@ const express=require("express");
 const Ram=require("./modules/user");
 const {connectDb}=require("./Config/database");
 const app=express();
+app.use(express.json());
 app.post("/usersignup",async(req,res)=>{
-    const user=new Ram({
-        name:"Ramprabu",
-        email:"ramaprabu7008@gmail.com",
-        password:"Ram",
-        age:20,
-        gender:"Male",
-        location:"Pollachi",
-        interests:"reading books",
-    })
+
+    
+    const user=new Ram(req.body);
     try{
         await user.save();
         res.send("user added ");
