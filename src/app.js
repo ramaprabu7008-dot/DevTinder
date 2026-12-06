@@ -47,10 +47,29 @@ app.delete("/delete", async (req, res) => {
 app.patch("/update", async (req, res) => {
     const userId = req.body.id;
     const updateData = req.body;
+
     try {
-        const user = await Ram.findByIdAndUpdate(userId, updateData, { new: true });
+        const allowed_updates = [
+            "id",
+            "name",
+            "age",
+            "gender",
+            "location",
+            "interests",
+        ];
+        const isUpdateAllowed = Object.keys(updateData).every((key) => allowed_updates.includes(key));
+        if (!isUpdateAllowed) {
+            return res.status(400).send("Invalid updates");
+        }
+        const user = await Ram.findByIdAndUpdate(userId, updateData, {
+            new: true,
+            runValidators: true,
+        });
+        if (!user) {
+            return res.status(404).send("User not found");
+        }
         res.send("User updated successfully");
-        runValidators: true;
+
     } catch (err) {
         res.status(500).send("Error updating user: " + err.message);
     }
