@@ -1,28 +1,49 @@
-const mongoose=require("mongoose");
-const userSchema=new mongoose.Schema({
-    name:{
-        type:String
+const mongoose = require("mongoose");
+const userSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    email: {
+        type: String,
+        required: true,
+        lowercase: true,
+        trim: true,
+        unique:true,
+
+    },
+    password: {
+        type: String,
+        required: true
+
+    },
+    age: {
+        type: Number,
+        min: 18, max: 100
+    },
+    gender: {
+        type: String,
+        trim: true,
+        validate(value) {
+            if (!["male", "female", "other"].includes(value)) {
+                throw new Error("Gender data is not valid");
+            }
+        },
+
+    },
+    location: {
+        type: String,
+    },
+
+    interests: {
+        type: String,
+        required: true,
+        default: "No interests specified",
+    },
 },
-    email:{
-        type:String
-        
-    },
-    password:{
-        type:String
-    },  
-    age:{
-        type:Number
-    },
-    gender:{
-        type:String
-    },
-    location:{
-        type:String
-    },
-   
-    interests:{
-        type:String
-    },
-});
-const Ram=mongoose.model("Ram",userSchema);
-module.exports=Ram;
+
+    { timestamps: true },
+);
+const Ram = mongoose.model("Ram", userSchema);
+module.exports = Ram;

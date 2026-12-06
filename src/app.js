@@ -1,30 +1,70 @@
-const express=require("express");
-const Ram=require("./modules/user");
-const {connectDb}=require("./Config/database");
-const app=express();
+const express = require("express");
+const Ram = require("./modules/user");
+const { connectDb } = require("./Config/database");
+const app = express();
 app.use(express.json());
-app.post("/usersignup",async(req,res)=>{
+app.post("/usersignup", async (req, res) => {
 
-    
-    const user=new Ram(req.body);
-    try{
+
+    const user = new Ram(req.body);
+    try {
         await user.save();
         res.send("user added ");
-    }catch(err){
-        res.status(400).send("error saving the user:"+err.message);
+    } catch (err) {
+        res.status(400).send("error saving the user:" + err.message);
     }
 });
-
-connectDb()
-.then(()=>{
-    console.log("Database connected");
-    app.listen(7777,()=>{
-    console.log("server is running on port 7777");
+app.get("/users", async (req, res) => {
+    const userMail = req.body.email;
+    try {
+        const user = await Ram.findOne({ email: userMail });
+        if (user.length === 0) {
+            res.send(user);
+        } else {
+            res.status(404).send("User not found");
+        }
+    } catch (err) {
+        res.status(500).send("Error fetching user: " + err.message);
+    }
 });
-})
-.catch((err)=>{
-    console.log("Database connection failed",err);
-}); 
+app.get("/all", async (req, res) => {
+    try {
+        const users = await Ram.find();
+        res.send(users);
+    } catch (err) {
+        res.status(500).send("Error fetching users: " + err.message);
+    }
+});
+app.delete("/delete", async (req, res) => {
+    const userId = req.body.id;
+    try {
+        const result = await Ram.findByIdAndDelete(userId);
+        res.send("User deleted successfully");
+    } catch (err) {
+        res.status(500).send("Error deleting user: " + err.message);
+    }
+});
+app.patch("/update", async (req, res) => {
+    const userId = req.body.id;
+    const updateData = req.body;
+    try {
+        const user = await Ram.findByIdAndUpdate(userId, updateData, { new: true });
+        res.send("User updated successfully");
+        runValidators: true;
+    } catch (err) {
+        res.status(500).send("Error updating user: " + err.message);
+    }
+});
+connectDb()
+    .then(() => {
+        console.log("Database connected");
+        app.listen(7777, () => {
+            console.log("server is running on port 7777");
+        });
+    })
+    .catch((err) => {
+        console.log("Database connection failed", err);
+    });
 
 
 
