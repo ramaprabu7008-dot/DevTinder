@@ -1,4 +1,6 @@
 const express = require("express");
+const bcrypt = require("bcrypt");
+const { validateSignUpData } = require("./utils/validation");
 const Ram = require("./modules/user");
 const { connectDb } = require("./Config/database");
 const app = express();
@@ -8,12 +10,45 @@ app.post("/usersignup", async (req, res) => {
 
     const user = new Ram(req.body);
     try {
+        validateSignUpData(req);
+        const { name, email, password, age, gender, location, interests } = req.body;
+        const passwordHash = await bcrypt.hash(password, 10);
+        const user = new Ram({
+            name,
+            email,
+            password: passwordHash,
+            age,
+            gender,
+            location,
+            interests,
+        });
+
         await user.save();
         res.send("user added ");
     } catch (err) {
         res.status(400).send("error saving the user:" + err.message);
     }
 });
+app.post("/userlogin", async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        const user = await Ram.findOne({ email });
+        if (!user) {
+            throw new Error("Wrong email or password");
+        }
+        const isPassWordValid = await bcrypt.compare(password,user.password);
+        if(isPassWordValid){
+            res.send("Login successful");
+        }
+        else{
+            throw new Error("Wrong email or password");
+        }
+    }
+    catch (err) {
+        res.status(500).send("Error fetching user: " + err.message);
+    }
+});
+
 app.get("/users", async (req, res) => {
     const userMail = req.body.email;
     try {
